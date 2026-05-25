@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNS黒歴史回避クイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#020617,#4c1d95);color:#fff}
+header{text-align:center;padding:28px 16px;background:linear-gradient(135deg,#7c3aed,#111827)}
+header h1{margin:0;font-size:30px}
+.container{max-width:900px;margin:auto;padding:18px}
+.card{background:#fff;color:#111;border-radius:22px;padding:22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.status{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:14px}
+.post{
+  background:#f8fafc;
+  border:1px solid #ddd;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:18px;
+}
+.user{font-weight:bold;color:#4c1d95}
+.postText{font-size:22px;line-height:1.5;margin:14px 0}
+.note{font-size:14px;color:#666}
+.question{font-size:20px;font-weight:bold;margin:18px 0 12px}
+.choices{display:grid;gap:12px}
+button{border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:bold;cursor:pointer;background:#f3f4f6}
+button:hover{background:#ede9fe}
+.correct{background:#22c55e!important;color:#fff}
+.wrong{background:#ef4444!important;color:#fff}
+.explain{display:none;margin-top:16px;padding:14px;border-radius:14px;background:#fef3c7}
+.next{display:none;margin-top:16px;width:100%;background:#7c3aed;color:#fff}
+.result{display:none;text-align:center}
+.ad{margin:24px 0;background:#fff;border-radius:16px;padding:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SNS黒歴史回避クイズ</h1>
+  <p>その投稿、未来の自分が泣くかも？</p>
+</header>
+
+<div class="container">
+
+  <div class="ad">
+    <!-- UIゲーム -->
+    <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-8398161859137802"
+      data-ad-slot="6325875393"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <div class="card" id="quizBox">
+    <div class="status">
+      <div id="count">1 / 10</div>
+      <div id="score">回避成功 0</div>
+    </div>
+
+    <div class="post">
+      <div class="user">@user_2026</div>
+      <div class="postText" id="postText"></div>
+      <div class="note">この投稿、どうする？</div>
+    </div>
+
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div class="explain" id="explain"></div>
+    <button class="next" id="nextBtn">次の問題へ</button>
+  </div>
+
+  <div class="card result" id="resultBox">
+    <h2>結果発表</h2>
+    <p id="finalScore"></p>
+    <p id="rankText"></p>
+    <button onclick="restart()">もう一度プレイ</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    post:"バイト先の店長、マジで無理。今日も裏でヤバいこと言ってた。",
+    q:"一番安全な対応は？",
+    choices:["投稿せず、信頼できる人に相談する","店名を伏せれば投稿OK","スクショして拡散する","怒りのまま連投する"],
+    answer:0,
+    exp:"職場や個人が特定される投稿はトラブルになりやすいです。まずは投稿せず相談が安全です。"
+  },
+  {
+    post:"今から旅行！家、しばらく空けます！",
+    q:"黒歴史・危険回避として正しいのは？",
+    choices:["帰宅後に思い出として投稿する","リアルタイムで場所も投稿する","住所が見える写真を載せる","鍵アカなら全部OK"],
+    answer:0,
+    exp:"不在情報のリアルタイム投稿は防犯上リスクがあります。帰宅後の投稿が安全です。"
+  },
+  {
+    post:"酔った勢いで元恋人への長文ポエムを書きたい。",
+    q:"どうするのがベスト？",
+    choices:["下書きに保存して翌朝見直す","即投稿する","相手をタグ付けする","友達全員に送る"],
+    answer:0,
+    exp:"感情が強い時の投稿は後悔しやすいです。時間を置くだけで黒歴史を防げます。"
+  },
+  {
+    post:"友達の変顔、めちゃ面白いから勝手に載せたい。",
+    q:"正しい行動は？",
+    choices:["本人に許可を取ってから載せる","面白いから無許可で載せる","顔を少し隠せばOK","24時間で消えるからOK"],
+    answer:0,
+    exp:"人の写真は本人の許可が大事です。ストーリーでもスクショされる可能性があります。"
+  },
+  {
+    post:"炎上してる人に便乗して強めに叩きたい。",
+    q:"避けるべき理由は？",
+    choices:["自分の発言も残り続けるから","みんなやってるから安全","匿名なら絶対バレない","強い言葉ほど評価される"],
+    answer:0,
+    exp:"ネットの発言は長く残ります。便乗した攻撃投稿は将来の信用に響くことがあります。"
+  },
+  {
+    post:"学校名・制服・最寄り駅が全部写ってる自撮りを投稿したい。",
+    q:"一番良い対策は？",
+    choices:["個人情報が分かる部分を隠す","そのまま投稿する","位置情報も付ける","毎日同じ時間に投稿する"],
+    answer:0,
+    exp:"学校名や駅などが写ると生活圏が特定される可能性があります。投稿前に背景も確認しましょう。"
+  },
+  {
+    post:"『病みました。全部終わり。』とだけ投稿したい。",
+    q:"黒歴史化を避けるなら？",
+    choices:["投稿前に具体的に助けを求める相手を決める","意味深投稿で反応を待つ","何度も連投する","誰かを試すために投稿する"],
+    answer:0,
+    exp:"つらい時はSNSで匂わせるより、信頼できる人や相談窓口に直接助けを求める方が安全です。"
+  },
+  {
+    post:"推しへの愛を語りたいけど、他のファンを下げる内容になりそう。",
+    q:"どう直す？",
+    choices:["推しの好きな点だけを書く","他ファンを煽る","比較して優劣をつける","わざと過激にする"],
+    answer:0,
+    exp:"誰かを下げる投稿は荒れやすいです。好きなものを褒める形にすると安全です。"
+  },
+  {
+    post:"内定先の愚痴を入社前に投稿したい。",
+    q:"正しい判断は？",
+    choices:["投稿しない","社名を少しぼかして投稿する","同期に見せるため投稿する","鍵アカで悪口を書く"],
+    answer:0,
+    exp:"採用・仕事関係の投稿は思わぬ形で関係者に届くことがあります。書かないのが無難です。"
+  },
+  {
+    post:"昔の自分の痛い投稿が出てきた。",
+    q:"どうする？",
+    choices:["削除・非公開にして今後の投稿ルールを決める","放置する","さらにネタにして拡散する","友達に全部送る"],
+    answer:0,
+    exp:"過去投稿の見直しは大事です。削除や非公開、投稿前チェックのルール化が黒歴史防止になります。"
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const countEl = document.getElementById("count");
+const scoreEl = document.getElementById("score");
+const postTextEl = document.getElementById("postText");
+const questionEl = document.getElementById("question");
+const choicesEl = document.getElementById("choices");
+const explainEl = document.getElementById("explain");
+const nextBtn = document.getElementById("nextBtn");
+const quizBox = document.getElementById("quizBox");
+const resultBox = document.getElementById("resultBox");
+
+function loadQuestion(){
+  answered = false;
+  const q = questions[current];
+
+  countEl.textContent = `${current + 1} / ${questions.length}`;
+  scoreEl.textContent = `回避成功 ${score}`;
+  postTextEl.textContent = q.post;
+  questionEl.textContent = q.q;
+  choicesEl.innerHTML = "";
+  explainEl.style.display = "none";
+  nextBtn.style.display = "none";
+
+  q.choices.forEach((choice,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn,index);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn,index){
+  if(answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const buttons = choicesEl.querySelectorAll("button");
+
+  buttons.forEach((b,i)=>{
+    if(i === q.answer) b.classList.add("correct");
+  });
+
+  if(index === q.answer){
+    score++;
+    scoreEl.textContent = `回避成功 ${score}`;
+  }else{
+    btn.classList.add("wrong");
+  }
+
+  explainEl.textContent = q.exp;
+  explainEl.style.display = "block";
+  nextBtn.style.display = "block";
+
+  setTimeout(()=>{
+    nextQuestion();
+  },1800);
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    showResult();
+  }else{
+    loadQuestion();
+  }
+}
+
+nextBtn.onclick = nextQuestion;
+
+function showResult(){
+  quizBox.style.display = "none";
+  resultBox.style.display = "block";
+
+  document.getElementById("finalScore").textContent =
+    `${questions.length}問中 ${score}問 回避成功！`;
+
+  let rank = "";
+  if(score >= 9) rank = "SNS防衛マスター！かなり安全に使えています。";
+  else if(score >= 6) rank = "かなり優秀。投稿前に一呼吸置けるタイプです。";
+  else if(score >= 3) rank = "少し危険。勢い投稿を減らすだけで黒歴史は防げます。";
+  else rank = "黒歴史予備軍かも。投稿前に『未来の自分が見て大丈夫？』と確認しましょう。";
+
+  document.getElementById("rankText").textContent = rank;
+}
+
+function restart(){
+  current = 0;
+  score = 0;
+  quizBox.style.display = "block";
+  resultBox.style.display = "none";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
